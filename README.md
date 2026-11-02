@@ -341,7 +341,16 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ---
 
+## Authors
+
+- **Otavio Augusto** – [@otavioarj](https://github.com/otavioarj)
+- **Daniela Benicio** – [@danielabenicio](https://github.com/danielabenicio)
+
+---
+
 ## License
+
+Copyright (C) 2025 Otavio Augusto and Daniela Benicio
 
 This project is licensed under the GPL-3.0 License - see the [LICENSE](LICENSE) file for details.
 
