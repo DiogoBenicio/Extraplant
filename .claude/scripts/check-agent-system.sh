@@ -13,7 +13,7 @@ CONFIG="$ROOT/openspec/config.yaml"
 
 LIMIT_KB=40; LIMIT_BMAD=80; LIMIT_AGENT=30; LIMIT_GUIDE=120; LIMIT_DESC_WORDS=25
 # Termos que denunciam fato do projeto dentro de uma lente (case-insensitive).
-FORBIDDEN_IN_LENS='proj-lambda|explant|lambda_function|app\.js|farm\.js|extraplant|nasa|aquacrop|lambda|localstorage|chart\.js|fazendinha|hargreaves|us-east-1|maize|8001|pt-br|strapi|prefeitura|prest\.cs|jest'
+FORBIDDEN_IN_LENS='proj-lambda|explant|lambda_function|app\.js|farm\.js|nasa|aquacrop|lambda|localstorage|chart\.js|fazendinha|hargreaves|us-east-1|maize|8001|pt-br|strapi|prefeitura|prest\.cs|jest'
 READ_ONLY_AGENTS='scout runner reviewer analyst git-ops'
 VALID_MODELS='haiku sonnet opus inherit'
 VALID_EFFORTS='low medium high xhigh max'

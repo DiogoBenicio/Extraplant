@@ -5,7 +5,7 @@ description: Superfície de ataque e riscos de segurança e custo (Function URL 
 
 # Segurança
 
-Fontes: `proj-lambda/lambda_function.py`, `Explant/app.js`, `Explant/proxy.py`, `README.md` (Function URL)
+Fontes: `proj-lambda/lambda_function.py`, `explant-web/app.js`, `explant-web/proxy.py`, `README.md` (Function URL)
 
 ## Superfície
 - Function URL **pública**, sem autenticação (`auth-type NONE`), CORS `*`, sem rate limit nem WAF.

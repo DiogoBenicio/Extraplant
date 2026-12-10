@@ -10,8 +10,12 @@ Fornece um servidor local de desenvolvimento que serve o frontend estático e re
 O proxy SHALL escutar na porta 8001 em todas as interfaces e servir via GET os arquivos estáticos do diretório em que foi iniciado.
 
 #### Scenario: Abrir o frontend
-- **WHEN** o proxy é iniciado no diretório Explant/ e o navegador acessa http://localhost:8001/index.html
-- **THEN** a página do Extraplant é servida
+- **WHEN** o proxy é iniciado no diretório explant-web/ e o navegador acessa http://localhost:8001/index.html
+- **THEN** a página do Explant é servida
+
+#### Scenario: Arquivo inexistente
+- **WHEN** o proxy é iniciado no diretório explant-web/ e o navegador acessa um caminho que não existe nele
+- **THEN** o proxy responde 404
 
 ### Requirement: Repasse de simulações
 Um POST em `/api-proxy` SHALL ser repassado com o mesmo corpo à URL fixa da Lambda, com `Content-Type: application/json` e timeout de 30 segundos; a resposta da Lambda é devolvida com status 200 e cabeçalhos CORS.

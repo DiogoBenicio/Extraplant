@@ -38,5 +38,5 @@ _(nenhuma)_
 
 ## Impact
 
-- Código: `Explant/proxy.py`, `Explant/app.js`, `Explant/farm.js`, `Explant/test-api.html`.
+- Código: `explant-web/proxy.py`, `explant-web/app.js`, `explant-web/farm.js`, `explant-web/test-api.html`.
 - Nenhuma mudança no backend nem em `localStorage` (chaves inalteradas).

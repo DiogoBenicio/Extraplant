@@ -12,7 +12,7 @@ Fontes: `openspec/specs/simulation-api/spec.md` (**dona do contrato**: entrada, 
 - Resposta 200 com `json.dumps(..., ensure_ascii=False)`; `_erro` usa `json.dumps` sem `ensure_ascii=False` (acentos escapados).
 - Mapeamento de exceções em status no fim do handler.
 - Documentação pública: `README.md` → sempre atualizar junto (rule de tasks do `config.yaml`).
-- Cliente que consome: `Explant/app.js` `callApiWithRetries` e `onSimulate` (ver `kb-frontend-js`).
+- Cliente que consome: `explant-web/app.js` `callApiWithRetries` e `onSimulate` (ver `kb-frontend-js`).
 
 ## Armadilhas
 - `alt_cm` é profundidade da **raiz**, não altura da planta (o rótulo do gráfico induz ao erro).

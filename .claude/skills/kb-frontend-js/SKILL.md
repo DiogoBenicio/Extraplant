@@ -1,11 +1,11 @@
 ---
 name: kb-frontend-js
-description: Mapa do código em Explant/ (scripts globais sem build), chaves de localStorage, como rodar e armadilhas. Regras nas specs simulation-client e audio-feedback.
+description: Mapa do código em explant-web/ (scripts globais sem build), chaves de localStorage, como rodar e armadilhas. Regras nas specs simulation-client e audio-feedback.
 ---
 
 # Frontend (código)
 
-Fontes: `openspec/specs/simulation-client/spec.md` e `audio-feedback/spec.md` (**donas** do comportamento), `openspec/config.yaml` (stack), `Explant/`
+Fontes: `openspec/specs/simulation-client/spec.md` e `audio-feedback/spec.md` (**donas** do comportamento), `openspec/config.yaml` (stack), `explant-web/`
 
 ## Mapa
 - `index.html` carrega Chart.js (CDN), `regions.js` (gerado), `app.js`, `farm.js`, nessa ordem; tudo é global.
@@ -14,7 +14,7 @@ Fontes: `openspec/specs/simulation-client/spec.md` e `audio-feedback/spec.md` (*
 - Chaves do `localStorage`: `ex_bestScore`, `ex_achievements`, `ex_audioEnabled`.
 
 ## Rodar
-`cd Explant && python3 proxy.py` → `http://localhost:8001/index.html` (o proxy serve os arquivos e o `/api-proxy`; ver `kb-deploy`).
+`cd explant-web && python3 proxy.py` → `http://localhost:8001/index.html` (o proxy serve os arquivos e o `/api-proxy`; ver `kb-deploy`).
 
 ## Armadilhas
 - `APP_CONFIG.apiBaseUrl` está fixo no proxy local: não há configuração para produção.

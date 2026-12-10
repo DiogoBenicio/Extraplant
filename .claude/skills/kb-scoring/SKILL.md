@@ -5,7 +5,7 @@ description: Onde score, badges, conquistas e melhor score vivem no frontend, ar
 
 # Score e progresso (código)
 
-Fontes: `openspec/specs/sustainability-score/spec.md` (**dona** da fórmula, faixas, badges, sprite e dicas), `openspec/specs/player-progress/spec.md` (**dona** de persistência, melhor score e conquistas), `Explant/app.js`
+Fontes: `openspec/specs/sustainability-score/spec.md` (**dona** da fórmula, faixas, badges, sprite e dicas), `openspec/specs/player-progress/spec.md` (**dona** de persistência, melhor score e conquistas), `explant-web/app.js`
 
 ## Onde fica (tudo no cliente; o backend só devolve métricas)
 - `computeScore(solo, crop)` e faixas por cultura em `byCropTargetYield` (`app.js`; localize por nome).

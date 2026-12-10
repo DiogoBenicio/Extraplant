@@ -5,7 +5,7 @@ description: Onde o minijogo Fazendinha vive no código (farm.js), dependências
 
 # Minijogo "Fazendinha" (código)
 
-Fontes: `openspec/specs/farm-game/spec.md` (**dona**: grade, ferramentas, passagem do tempo, calibração, visual), `Explant/farm.js`
+Fontes: `openspec/specs/farm-game/spec.md` (**dona**: grade, ferramentas, passagem do tempo, calibração, visual), `explant-web/farm.js`
 
 ## Onde fica
 - Estado global `farm` (`farm.js:11`); estados de canteiro em `FarmTileState` (`farm.js:4`).

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Gera Explant/regions.js a partir de proj-lambda/regions.json (fonte única do catálogo).
+"""Gera explant-web/regions.js a partir de proj-lambda/regions.json (fonte única do catálogo).
 
 Uso:
-    python3 scripts/sync_regions.py          # regenera Explant/regions.js
+    python3 scripts/sync_regions.py          # regenera explant-web/regions.js
     python3 scripts/sync_regions.py --check  # sai com código 1 se a cópia estiver desatualizada
 """
 import difflib
@@ -12,7 +12,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 FONTE = RAIZ / "proj-lambda" / "regions.json"
-DESTINO = RAIZ / "Explant" / "regions.js"
+DESTINO = RAIZ / "explant-web" / "regions.js"
 
 
 def gerar():

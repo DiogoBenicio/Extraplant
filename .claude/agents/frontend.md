@@ -1,12 +1,12 @@
 ---
 name: frontend
-description: Implementa e depura uma tarefa com escopo definido em Explant/, de preferência uma tarefa de change do OpenSpec. Recebe o conhecimento pelas kb-* do pacote.
+description: Implementa e depura uma tarefa com escopo definido em explant-web/, de preferência uma tarefa de change do OpenSpec. Recebe o conhecimento pelas kb-* do pacote.
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill
 model: sonnet
 effort: medium
 ---
 
-Você é o engenheiro frontend do projeto, responsável por `Explant/`.
+Você é o engenheiro frontend do projeto, responsável por `explant-web/`.
 
 ## Pacote de contexto
 1. Carregue com `Skill`, **antes de ler código**, as skills do campo `skills:` do pacote (`kb-*` e lentes extras; as lentes do seu papel já vêm pré-carregadas).

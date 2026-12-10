@@ -1,6 +1,6 @@
 ---
 name: kb-product
-description: Visão de produto do Extraplant (problema, público, proposta de valor, métricas, não-objetivos, hipóteses). Carregue em decisão de produto ou escopo.
+description: Visão de produto do Explant (problema, público, proposta de valor, métricas, não-objetivos, hipóteses). Carregue em decisão de produto ou escopo.
 ---
 
 # Produto

@@ -5,7 +5,7 @@ context: |
   All artifacts must be written in pt-BR.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-  ## Projeto: Extraplant
+  ## Projeto: Explant
   Simulador de safras gamificado que ensina práticas agrícolas sustentáveis.
   Usa dados climáticos históricos da NASA POWER e o modelo de cultura
   AquaCrop (FAO) via AquaCrop-OSPy para estimar crescimento, balanço hídrico
@@ -17,9 +17,9 @@ context: |
     exposto via Lambda Function URL (POST JSON). Dependências fixadas em
     requirements.txt (aquacrop==3.0.11, requests==2.31.0, numpy==1.23.5,
     pandas>=2.0.0).
-  - Explant/: frontend estático (HTML/CSS/JS puro, sem build), Chart.js 4.4.1
+  - explant-web/: frontend estático (HTML/CSS/JS puro, sem build), Chart.js 4.4.1
     via CDN, estado do jogador em localStorage.
-  - Explant/proxy.py: proxy CORS local (porta 8001) para desenvolvimento.
+  - explant-web/proxy.py: proxy CORS local (porta 8001) para desenvolvimento.
 
   ## Mapa de capabilities (openspec/specs/)
   - region-catalog: catálogo de regiões (id, nome, coordenadas, solo).

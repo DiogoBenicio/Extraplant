@@ -1,4 +1,4 @@
-# 🌱 Extraplant
+# 🌱 Explant
 
 **Transforming farmers into agents of planetary regeneration through science and technology.**
 
@@ -8,13 +8,13 @@
 
 Our planet's resources are limited — and unsustainable agricultural practices threaten global food production.
 
-**Extraplant presents a sustainable solution.**
+**Explant presents a sustainable solution.**
 
 Using historical climate data from NASA and the UN's AquaCrop model, the app works as a real crop simulator that teaches, in an interactive and gamified way, how to achieve larger and better harvests while preserving soil and biodiversity.
 
 Validated in numerous studies, the model achieves up to 98% accuracy when calibrated for local conditions.
 
-By combining technology, science, and sustainability, Extraplant transforms producers into protagonists of planetary regeneration.
+By combining technology, science, and sustainability, Explant transforms producers into protagonists of planetary regeneration.
 
 ---
 
@@ -39,13 +39,13 @@ By combining technology, science, and sustainability, Extraplant transforms prod
 
 ---
 
-## Extraplant Screens
+## Explant Screens
 
-![Extraplant Screen 1](pics/img1.png)
+![Explant Screen 1](pics/img1.png)
 
-![Extraplant Screen 2](pics/img2.png)
+![Explant Screen 2](pics/img2.png)
 
-![Extraplant Screen 3](pics/img3.png)
+![Explant Screen 3](pics/img3.png)
 
 
 ## API Overview
@@ -169,8 +169,8 @@ The catalog has 21 regions. Names are the ones returned by the API in `solo.regi
 The single source of truth is `proj-lambda/regions.json` (`id`, `nome`, `lat`, `lon`, `solo`, `continente`). To add or change a region:
 
 1. Edit `proj-lambda/regions.json`.
-2. Regenerate the frontend copy: `python3 scripts/sync_regions.py` (writes `Explant/regions.js`; do not edit it by hand).
-3. Check that both are in sync: `python3 scripts/sync_regions.py --check` (exits non-zero and shows the diff when `Explant/regions.js` is stale).
+2. Regenerate the frontend copy: `python3 scripts/sync_regions.py` (writes `explant-web/regions.js`; do not edit it by hand).
+3. Check that both are in sync: `python3 scripts/sync_regions.py --check` (exits non-zero and shows the diff when `explant-web/regions.js` is stale).
 4. Update this list, then rebuild and redeploy the Lambda image (the Dockerfile copies `regions.json`).
 
 ### Supported Crops
@@ -199,8 +199,8 @@ Other AquaCrop-OSPy crops are rejected with `400`.
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/otavioarj/Extraplant.git
-cd extraplant
+git clone https://github.com/DiogoBenicio/Explant.git
+cd Explant
 ```
 
 2. **Install dependencies**

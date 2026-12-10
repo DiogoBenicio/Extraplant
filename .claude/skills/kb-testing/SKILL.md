@@ -1,15 +1,15 @@
 ---
 name: kb-testing
-description: Estado dos testes do Extraplant, ferramentas propostas, como verificar manualmente e riscos de domínio que puxam P0. Carregue em tarefa de teste.
+description: Estado dos testes do Explant, ferramentas propostas, como verificar manualmente e riscos de domínio que puxam P0. Carregue em tarefa de teste.
 ---
 
 # Testes
 
-Fontes: `openspec/config.yaml` (convenções), `Explant/test-api.html`, `proj-lambda/`, `Explant/`
+Fontes: `openspec/config.yaml` (convenções), `explant-web/test-api.html`, `proj-lambda/`, `explant-web/`
 
 ## Estado atual
 - Sem suíte automatizada (convenção no `config.yaml`) e sem CI.
-- Ferramenta manual: `Explant/test-api.html`, além de `curl` na Function URL ou no emulador local. Executar a Lambda sem Docker: `kb-python-lambda`.
+- Ferramenta manual: `explant-web/test-api.html`, além de `curl` na Function URL ou no emulador local. Executar a Lambda sem Docker: `kb-python-lambda`.
 
 ## Ferramentas propostas (Hipótese — confirmar com o usuário antes de adicionar)
 - Backend: `pytest` em `proj-lambda/tests/`, com `requests` mockado (resposta da NASA em fixture JSON). AquaCrop real só em teste lento marcado.
@@ -17,7 +17,7 @@ Fontes: `openspec/config.yaml` (convenções), `Explant/test-api.html`, `proj-la
 
 ## Verificação manual padrão
 1. `curl -XPOST <url> -H 'content-type: application/json' -d '{"regiao":60,"dt_i":"2024-10-15","dt_f":"2025-03-15","daily":false}'`, depois conferir status e campos (`kb-api-contract`).
-2. `cd Explant && python3 proxy.py`, abrir `http://localhost:8001/index.html`, simular e conferir gráfico, score e conquistas.
+2. `cd explant-web && python3 proxy.py`, abrir `http://localhost:8001/index.html`, simular e conferir gráfico, score e conquistas.
 
 ## Riscos de domínio que puxam P0
 - Contrato público da API (nomes, unidades, status de erro).

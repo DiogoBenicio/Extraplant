@@ -5,7 +5,7 @@ description: Comandos de build e deploy da Lambda (Docker, ECR, Function URL) e 
 
 # Deploy e proxy (operação)
 
-Fontes: `git branch` (fluxo informado pelo usuário), `openspec/specs/lambda-deployment/spec.md` e `cors-proxy/spec.md` (**donas** do comportamento), `proj-lambda/Dockerfile`, `README.md` (Deployment), `Explant/proxy.py`
+Fontes: `git branch` (fluxo informado pelo usuário), `openspec/specs/lambda-deployment/spec.md` e `cors-proxy/spec.md` (**donas** do comportamento), `proj-lambda/Dockerfile`, `README.md` (Deployment), `explant-web/proxy.py`
 
 ## Imagem
 - O Dockerfile copia **só** `requirements.txt`, `lambda_function.py` e `regions.json`. Arquivo novo usado em runtime exige `COPY` e leitura relativa a `__file__`.
@@ -21,7 +21,7 @@ Fontes: `git branch` (fluxo informado pelo usuário), `openspec/specs/lambda-dep
 ## Repositório
 - Branches: `develop` = integração (trabalho do dia a dia), `main` = produção. Push direto em `main` só com pedido explícito.
 
-## Proxy local (`Explant/proxy.py`)
+## Proxy local (`explant-web/proxy.py`)
 - `urlopen` com timeout de 300 s (cadeia em `kb-architecture`).
 - Erro HTTP da Lambda: repassa status, corpo e `Content-Type` do upstream com CORS; falha de conexão/timeout → 502; erro interno do proxy → 500.
 - `socketserver.TCPServer` atende uma conexão por vez: simulação longa bloqueia a página (sugestão: `ThreadingTCPServer`).

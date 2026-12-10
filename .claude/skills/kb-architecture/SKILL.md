@@ -5,10 +5,10 @@ description: Fluxo de uma simulação ponta a ponta, invariantes entre camadas e
 
 # Arquitetura (entre camadas)
 
-Fontes: `openspec/config.yaml` (**dono** dos componentes, stack e mapa de capabilities), `README.md` (Architecture), `proj-lambda/lambda_function.py`, `Explant/app.js`, `Explant/proxy.py`
+Fontes: `openspec/config.yaml` (**dono** dos componentes, stack e mapa de capabilities), `README.md` (Architecture), `proj-lambda/lambda_function.py`, `explant-web/app.js`, `explant-web/proxy.py`
 
 ## Mapa de pastas
-`proj-lambda/` backend (Lambda) · `Explant/` frontend, minijogo e proxy de dev · `openspec/specs/` e `openspec/changes/` comportamento e mudanças · `doc/` estudos · `.claude/` agentes, skills e script de verificação.
+`proj-lambda/` backend (Lambda) · `explant-web/` frontend, minijogo e proxy de dev · `openspec/specs/` e `openspec/changes/` comportamento e mudanças · `doc/` estudos · `.claude/` agentes, skills e script de verificação.
 
 ## Fluxo de uma simulação
 navegador → `POST /api-proxy` (proxy :8001, só em dev) → Function URL → NASA POWER → AquaCrop (dentro da Lambda) → `{crescimento, solo}` → cliente calcula o score (`kb-scoring`) e calibra o minijogo (`kb-farm-game`).

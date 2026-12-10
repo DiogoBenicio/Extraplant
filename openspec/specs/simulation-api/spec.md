@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o contrato HTTP público do backend Extraplant: uma única operação POST que recebe parâmetros de simulação em JSON e devolve a série de crescimento e os indicadores de solo, com erros previsíveis.
+Define o contrato HTTP público do backend Explant: uma única operação POST que recebe parâmetros de simulação em JSON e devolve a série de crescimento e os indicadores de solo, com erros previsíveis.
 
 ## Requirements
 
