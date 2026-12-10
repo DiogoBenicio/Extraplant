@@ -1,0 +1,27 @@
+---
+name: kb-security
+description: Superfície de ataque e riscos de segurança e custo (Function URL pública, CORS, validação, vazamento de erro, XSS). Carregue em revisão ou tarefa sensível.
+---
+
+# Segurança
+
+Fontes: `proj-lambda/lambda_function.py`, `Explant/app.js`, `Explant/proxy.py`, `README.md` (Function URL)
+
+## Superfície
+- Function URL **pública**, sem autenticação (`auth-type NONE`), CORS `*`, sem rate limit nem WAF.
+- Cada chamada consome Lambda até o limite de tempo e memória (`kb-deploy`) e uma chamada à NASA. **Abuso = custo** (e cota da NASA).
+- Sem segredos: a NASA POWER não exige chave. A URL da Lambda é pública por design. Não há `.env`.
+
+## Fraquezas conhecidas
+- Validação mínima: `crop` e `agua` vão crus para o AquaCrop; `dt_i`/`dt_f` sem limite de intervalo (período enorme = execução longa); `dt_i > dt_f` não é checado; `daily` não é validado como booleano.
+- Erros 500 e 502 vazam detalhe interno no campo `details` (formato: `kb-api-contract`).
+- `debugLog` (app.js:16) concatena dados da resposta em `innerHTML` → XSS se a resposta for manipulada.
+- O proxy de dev serve **todo o diretório atual** via `SimpleHTTPRequestHandler`; usar só em localhost.
+- `localStorage` é editável pelo usuário: score e conquistas não são confiáveis (aceitável, porque são só locais).
+
+## Classes de borda para revisão
+Corpo não JSON ou vazio · `regiao` texto/negativo/float · datas invertidas, futuras, malformadas ou com intervalo de anos · `agua` fora de FC/WP/SAT · cultura inexistente · NASA lenta, fora ou com valor ausente (`kb-nasa-power`) · simulação sem colheita · resposta grande no modo diário.
+
+## Regras
+- Mudança que amplia superfície (novo endpoint, origem, parâmetro) exige cenário de abuso na spec.
+- Nunca registrar nem devolver stack trace ao cliente em código novo.

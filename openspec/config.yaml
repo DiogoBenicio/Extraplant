@@ -1,0 +1,66 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  ## Projeto: Extraplant
+  Simulador de safras gamificado que ensina práticas agrícolas sustentáveis.
+  Usa dados climáticos históricos da NASA POWER e o modelo de cultura
+  AquaCrop (FAO) via AquaCrop-OSPy para estimar crescimento, balanço hídrico
+  do solo e produtividade, e transforma o resultado em score, conquistas e
+  um minijogo de fazenda.
+
+  ## Componentes
+  - proj-lambda/: backend Python 3.11 em AWS Lambda (imagem Docker no ECR),
+    exposto via Lambda Function URL (POST JSON). Dependências fixadas em
+    requirements.txt (aquacrop==3.0.11, requests==2.31.0, numpy==1.23.5,
+    pandas>=2.0.0).
+  - Explant/: frontend estático (HTML/CSS/JS puro, sem build), Chart.js 4.4.1
+    via CDN, estado do jogador em localStorage.
+  - Explant/proxy.py: proxy CORS local (porta 8001) para desenvolvimento.
+
+  ## Mapa de capabilities (openspec/specs/)
+  - region-catalog: catálogo de regiões (id, nome, coordenadas, solo).
+  - climate-data: aquisição de clima da NASA POWER e cálculo de ET0.
+  - crop-simulation: execução do AquaCrop e agregação dos resultados.
+  - simulation-api: contrato HTTP da Lambda (entrada, saída, erros).
+  - lambda-deployment: empacotamento e implantação na AWS.
+  - cors-proxy: proxy local de desenvolvimento.
+  - simulation-client: formulário, chamada à API e exibição de resultados.
+  - sustainability-score: fórmula do score, badges e dicas.
+  - player-progress: melhor score, conquistas e preferência de som.
+  - audio-feedback: efeitos sonoros sintetizados.
+  - farm-game: minijogo "Fazendinha".
+
+  ## Convenções
+  - Nomes de campos da API são em português (regiao, dt_i, dt_f, agua,
+    crescimento, solo, infilt, escoa, percol, stress, efic, prod) e fazem
+    parte do contrato público: não renomear sem uma change MODIFIED.
+  - O catálogo de regiões existe duplicado em lambda_function.py e app.js;
+    qualquer alteração deve manter ambos sincronizados (ver region-catalog).
+  - Não há suíte de testes automatizados; cada Scenario das specs é um caso
+    de teste manual ou candidato a teste automatizado.
+  - Orquestração de agentes e mapa de micro skills: ver CLAUDE.md.
+
+rules:
+  proposal:
+    - Sempre declarar o que está fora de escopo.
+    - Indicar se a change altera o contrato público da API (simulation-api).
+    - Declarar uma métrica de sucesso observável (mesmo simples) ou dizer explicitamente que não há.
+    - Classificar o escopo em Must / Should / Could; o que é Won't vai para fora de escopo.
+  specs:
+    - Descrever comportamento observável; evitar nomes de funções internas.
+    - Unidades físicas devem ser explícitas (mm, kg/m³, ton/ha, cm).
+    - Requisitos de interface seguem a lente bmad-ux-design (cenários de vazio, carregando, erro e sucesso).
+    - NFR relevante (tempo, custo, segurança, acessibilidade) vira requisito com limiar explícito.
+    - Cenários cobrem também o caminho infeliz (entrada inválida, dependência fora, vazio, limite).
+  design:
+    - Avaliar as decisões com os princípios e critérios de trade-off da lente bmad-architecture.
+    - Change com risco P0 inclui um resumo do plano da lente bmad-tea-test-design.
+  tasks:
+    - Incluir tarefa de atualização do README quando o contrato da API mudar.
+    - Incluir tarefa de verificação manual com o Scenario correspondente.
+    - Começar cada tarefa com a área entre colchetes ([backend], [frontend], [testes], [docs]) para roteamento ao agente.
+    - O último grupo é sempre "Atualizar micro skills", com a tarefa "[docs] knowledge-curator no modo retro atualiza as kb-* e o mapa do CLAUDE.md afetados pela change e pelas lacunas registradas; verificar com .claude/scripts/check-agent-system.sh com código 0".

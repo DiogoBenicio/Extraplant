@@ -1,0 +1,28 @@
+---
+name: kb-testing
+description: Estado dos testes do Extraplant, ferramentas propostas, como verificar manualmente e riscos de domínio que puxam P0. Carregue em tarefa de teste.
+---
+
+# Testes
+
+Fontes: `openspec/config.yaml` (convenções), `Explant/test-api.html`, `proj-lambda/`, `Explant/`
+
+## Estado atual
+- Sem suíte automatizada (convenção no `config.yaml`) e sem CI.
+- Ferramenta manual: `Explant/test-api.html`, além de `curl` na Function URL ou no emulador local. Executar a Lambda sem Docker: `kb-python-lambda`.
+
+## Ferramentas propostas (Hipótese — confirmar com o usuário antes de adicionar)
+- Backend: `pytest` em `proj-lambda/tests/`, com `requests` mockado (resposta da NASA em fixture JSON). AquaCrop real só em teste lento marcado.
+- Frontend: funções globais em scripts de navegador, sem módulos. Testar exige extrair a lógica pura (score, sanitize, validação) ou carregar o script num contexto isolado (`node --test` + `vm`). Decidir em change própria.
+
+## Verificação manual padrão
+1. `curl -XPOST <url> -H 'content-type: application/json' -d '{"regiao":60,"dt_i":"2024-10-15","dt_f":"2025-03-15","daily":false}'`, depois conferir status e campos (`kb-api-contract`).
+2. `cd Explant && python3 proxy.py`, abrir `http://localhost:8001/index.html`, simular e conferir gráfico, score e conquistas.
+
+## Riscos de domínio que puxam P0
+- Contrato público da API (nomes, unidades, status de erro).
+- Cálculo da simulação: ET0, agregação e `efic`/`prod` (`kb-nasa-power`, `kb-aquacrop`).
+- Fórmula do score e conquistas (`kb-scoring`).
+- Sincronia do catálogo de regiões (`kb-region-catalog`).
+- Falha da NASA ou da Lambda e o fallback de dados falsos do cliente (`kb-frontend-js`).
+- Abuso de custo da Function URL pública (`kb-security`).
