@@ -1,33 +1,60 @@
+import os
 import json
 import requests
 import pandas as pd
 from datetime import datetime
 from aquacrop import AquaCropModel, Soil, Crop, InitialWaterContent
 
-# Configurações de regiões
-REGIOES = {
-    1: {'nome': 'Uberlândia-MG', 'lat': -18.9186, 'lon': -48.2772, 'solo': 'SandyLoam'},
-    10: {'nome': 'Santarém-PA', 'lat': -2.4419, 'lon': -54.7083, 'solo': 'ClayLoam'},
-    11: {'nome': 'Ji-Paraná-RO', 'lat': -10.8828, 'lon': -61.9519, 'solo': 'Clay'},
-    12: {'nome': 'Sinop-MT (Transição)', 'lat': -11.8644, 'lon': -55.5047, 'solo': 'SandyClayLoam'},
-    20: {'nome': 'Kano-Nigéria', 'lat': 12.0022, 'lon': 8.5919, 'solo': 'SandyLoam'},
-    21: {'nome': 'Zinder-Níger', 'lat': 13.8069, 'lon': 8.9883, 'solo': 'Sand'},
-    22: {'nome': 'Ouagadougou-Burkina Faso', 'lat': 12.3714, 'lon': -1.5197, 'solo': 'SandyLoam'},
-    30: {'nome': 'Punjab-Índia', 'lat': 30.9010, 'lon': 75.8573, 'solo': 'SiltLoam'},
-    31: {'nome': 'Uttar Pradesh-Índia', 'lat': 26.8467, 'lon': 80.9462, 'solo': 'ClayLoam'},
-    32: {'nome': 'Central Luzon-Filipinas', 'lat': 15.4817, 'lon': 120.7119, 'solo': 'Clay'},
-    33: {'nome': 'Delta do Mekong-Vietnã', 'lat': 10.0452, 'lon': 105.7469, 'solo': 'Clay'},
-    40: {'nome': 'Flevopolder-Holanda', 'lat': 52.5186, 'lon': 5.4714, 'solo': 'ClayLoam'},
-    41: {'nome': 'Beauce-França', 'lat': 48.4167, 'lon': 1.6333, 'solo': 'SiltLoam'},
-    42: {'nome': 'Champagne-França', 'lat': 49.0431, 'lon': 4.3625, 'solo': 'SiltClayLoam'},
-    50: {'nome': 'Iowa-EUA (Corn Belt)', 'lat': 42.0308, 'lon': -93.6319, 'solo': 'SiltLoam'},
-    51: {'nome': 'Illinois-EUA', 'lat': 40.6331, 'lon': -89.3985, 'solo': 'SiltLoam'},
-    52: {'nome': 'Nebraska-EUA', 'lat': 41.4925, 'lon': -99.9018, 'solo': 'SiltClayLoam'},
-    53: {'nome': 'Kansas-EUA', 'lat': 38.5266, 'lon': -96.7265, 'solo': 'SiltLoam'},
-    60: {'nome': 'Darling Downs-Queensland', 'lat': -27.5598, 'lon': 151.9507, 'solo': 'Clay'},
-    61: {'nome': 'Riverina-NSW', 'lat': -34.7088, 'lon': 146.0242, 'solo': 'ClayLoam'},
-    62: {'nome': 'Esperance-Western Australia', 'lat': -33.8614, 'lon': 121.8917, 'solo': 'SandyLoam'},
-}
+
+def carregar_regioes():
+    """Carrega o catálogo de regiões da fonte única (regions.json, ao lado deste arquivo)."""
+    caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'regions.json')
+    with open(caminho, encoding='utf-8') as f:
+        registros = json.load(f)
+    return {
+        r['id']: {'nome': r['nome'], 'lat': r['lat'], 'lon': r['lon'], 'solo': r['solo']}
+        for r in registros
+    }
+
+
+# Configurações de regiões (fonte única: regions.json)
+REGIOES = carregar_regioes()
+
+CULTURAS_VALIDAS = ['Maize', 'Wheat', 'Rice', 'Cotton', 'Potato', 'Tomato', 'Soybean']
+AGUA_NOMINAL = ('FC', 'WP', 'SAT')
+AGUA_FORMATO = '"FC", "WP", "SAT" ou percentual de 0 a 100'
+
+
+class DadosClimaticosIncompletos(Exception):
+    """Valor de preenchimento -999 da NASA POWER em algum parâmetro."""
+
+    def __init__(self, datas):
+        super().__init__('Dados climáticos incompletos')
+        self.datas = datas
+
+
+def interpretar_agua(agua):
+    """Devolve ('nominal', 'FC') ou ('pct', float); None se inválido."""
+    if isinstance(agua, bool):
+        return None
+    if isinstance(agua, str) and agua in AGUA_NOMINAL:
+        return ('nominal', agua)
+    if isinstance(agua, (int, float, str)):
+        try:
+            valor = float(agua)
+        except ValueError:
+            return None
+        if valor == valor and 0 <= valor <= 100:
+            return ('pct', valor)
+    return None
+
+
+def _erro(status, corpo):
+    return {
+        'statusCode': status,
+        'headers': {'Content-Type': 'application/json'},
+        'body': json.dumps(corpo)
+    }
 
 
 def buscar_dados_nasa_power(latitude, longitude, data_inicio, data_fim):
@@ -63,6 +90,14 @@ def buscar_dados_nasa_power(latitude, longitude, data_inicio, data_fim):
     precip = list(parametros_data['PRECTOTCORR'].values())
     rad = list(parametros_data['ALLSKY_SFC_SW_DWN'].values())
     
+    datas_ausentes = [
+        f"{d[:4]}-{d[4:6]}-{d[6:]}"
+        for d in parametros_data['T2M_MAX'].keys()
+        if any(parametros_data[p].get(d) == -999 for p in parametros)
+    ]
+    if datas_ausentes:
+        raise DadosClimaticosIncompletos(datas_ausentes)
+    
     et0 = [0.0023 * ((tmax + tmin)/2 + 17.8) * ((tmax - tmin)**0.5) * (r * 0.408) 
            for tmax, tmin, r in zip(temp_max, temp_min, rad)]
     
@@ -87,13 +122,21 @@ def simular_crescimento(regiao, dt_i, dt_f, daily=True, agua="FC", crop="Maize")
     reg = REGIOES[regiao]
     weather = buscar_dados_nasa_power(reg['lat'], reg['lon'], dt_i, dt_f)
     
+    tipo_agua = interpretar_agua(agua)
+    if tipo_agua is None:
+        raise ValueError(f"Valor de agua inválido. Use {AGUA_FORMATO}")
+    if tipo_agua[0] == 'pct':
+        umidade = InitialWaterContent(wc_type='Pct', value=[tipo_agua[1]])
+    else:
+        umidade = InitialWaterContent(value=[tipo_agua[1]])
+    
     modelo = AquaCropModel(
         sim_start_time=dt_i.replace('-', '/'),
         sim_end_time=dt_f.replace('-', '/'),
         weather_df=weather,
         soil=Soil(soil_type=reg['solo']),
         crop=Crop(crop, planting_date=dt_i.split('-')[1] + '/' + dt_i.split('-')[2]),
-        initial_water_content=InitialWaterContent(value=[agua])
+        initial_water_content=umidade
     )
     
     modelo.run_model(till_termination=True)
@@ -101,9 +144,12 @@ def simular_crescimento(regiao, dt_i, dt_f, daily=True, agua="FC", crop="Maize")
     wf = modelo._outputs.water_flux
     fs = modelo._outputs.final_stats
     
-    fim = cg[cg['biomass'] > 0].index.max()
+    positivos = cg[cg['biomass'] > 0]
+    fim = positivos.index.max() if len(positivos) > 0 else None
     
-    if daily:
+    if fim is None:
+        res = pd.DataFrame({'alt_cm': [], 'bio_ton': []})
+    elif daily:
         res = pd.DataFrame({
             'alt_cm': (cg['z_root'] * 100).round(1),
             'bio_ton': (cg['biomass'] / 1000).round(2)
@@ -119,14 +165,16 @@ def simular_crescimento(regiao, dt_i, dt_f, daily=True, agua="FC", crop="Maize")
     
     tr_sum = wf['Tr'].sum()
     
+    prod_final = fs.iloc[0, 4] if len(fs) > 0 else 0
+    
     solo = {
         'regiao': reg['nome'],
         'infilt': round(wf['Infl'].sum(), 1),
         'escoa': round(wf['Runoff'].sum(), 1),
         'percol': round(wf['DeepPerc'].sum(), 1),
         'stress': round(wf['TrPot'].sum() - tr_sum, 1),
-        'efic': round((fs.iloc[0, 4] / tr_sum * 100), 2) if tr_sum > 0 else 0,
-        'prod': round(fs.iloc[0, 4], 2) if len(fs) > 0 else 0
+        'efic': round((prod_final / tr_sum * 100), 2) if (tr_sum > 0 and len(fs) > 0) else 0,
+        'prod': round(prod_final, 2) if len(fs) > 0 else 0
     }
     
     # Converter DataFrame para lista de dicts para JSON
@@ -185,18 +233,36 @@ def lambda_handler(event, context):
                 })
             }
         
+        if not isinstance(dt_i, str) or not isinstance(dt_f, str):
+            return _erro(400, {
+                'error': 'Parâmetros "dt_i" e "dt_f" devem ser texto',
+                'formato': 'YYYY-MM-DD'
+            })
+        
         # Validar formato de data
         try:
-            datetime.strptime(dt_i, '%Y-%m-%d')
-            datetime.strptime(dt_f, '%Y-%m-%d')
+            data_i = datetime.strptime(dt_i, '%Y-%m-%d')
+            data_f = datetime.strptime(dt_f, '%Y-%m-%d')
         except ValueError:
-            return {
-                'statusCode': 400,
-                'headers': {'Content-Type': 'application/json'},
-                'body': json.dumps({
-                    'error': 'Formato de data inválido. Use YYYY-MM-DD'
-                })
-            }
+            return _erro(400, {'error': 'Formato de data inválido. Use YYYY-MM-DD'})
+        
+        if data_f <= data_i:
+            return _erro(400, {'error': '"dt_f" deve ser posterior a "dt_i"'})
+        
+        if not isinstance(daily, bool):
+            return _erro(400, {'error': '"daily" deve ser booleano (true ou false)'})
+        
+        if not isinstance(crop, str) or crop not in CULTURAS_VALIDAS:
+            return _erro(400, {
+                'error': 'Cultura não suportada',
+                'culturas_validas': CULTURAS_VALIDAS
+            })
+        
+        if interpretar_agua(agua) is None:
+            return _erro(400, {
+                'error': 'Valor de "agua" inválido',
+                'formato': AGUA_FORMATO
+            })
         
         # Executar simulação
         crescimento, solo = simular_crescimento(
@@ -229,6 +295,12 @@ def lambda_handler(event, context):
                 'error': str(e)
             })
         }
+    
+    except DadosClimaticosIncompletos as e:
+        return _erro(502, {
+            'error': 'Dados climáticos incompletos',
+            'details': e.datas
+        })
     
     except requests.exceptions.RequestException as e:
         return {

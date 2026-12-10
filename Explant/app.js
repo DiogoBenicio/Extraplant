@@ -75,29 +75,7 @@ function renderAchievements(progress) {
 }
 
 // ====== Regiões e metas ======
-const regions = [
-  { id: 1, name: "Uberlândia-MG", soil: "SandyLoam" },
-  { id: 10, name: "Santarém-PA", soil: "ClayLoam" },
-  { id: 11, name: "Ji-Paraná-RO", soil: "Clay" },
-  { id: 12, name: "Sinop-MT (Transição)", soil: "SandyClayLoam" },
-  { id: 20, name: "Kano-Nigéria", soil: "SandyLoam" },
-  { id: 21, name: "Zinder-Níger", soil: "Sand" },
-  { id: 22, name: "Ouagadougou-Burkina Faso", soil: "SandyLoam" },
-  { id: 30, name: "Punjab-Índia", soil: "SiltLoam" },
-  { id: 31, name: "Uttar Pradesh-Índia", soil: "ClayLoam" },
-  { id: 32, name: "Central Luzon-Filipinas", soil: "Clay" },
-  { id: 33, name: "Delta do Mekong-Vietnã", soil: "Clay" },
-  { id: 40, name: "Flevopolder-Holanda", soil: "ClayLoam" },
-  { id: 41, name: "Beauce-França", soil: "SiltLoam" },
-  { id: 42, name: "Champagne-França", soil: "SiltClayLoam" },
-  { id: 50, name: "Iowa-EUA (Corn Belt)", soil: "SiltLoam" },
-  { id: 51, name: "Illinois-EUA", soil: "SiltLoam" },
-  { id: 52, name: "Nebraska-EUA", soil: "SiltClayLoam" },
-  { id: 53, name: "Kansas-EUA", soil: "SiltLoam" },
-  { id: 60, name: "Darling Downs-Queensland", soil: "Clay" },
-  { id: 61, name: "Riverina-NSW", soil: "ClayLoam" },
-  { id: 62, name: "Esperance-Western Australia", soil: "SandyLoam" },
-];
+// `regions` vem de regions.js (gerado por scripts/sync_regions.py)
 const byCropTargetYield = {
   Maize: { goodMin: 8, goodMax: 12 },
   Wheat: { goodMin: 4, goodMax: 6 },
@@ -227,7 +205,9 @@ async function callApiWithRetries(payload) {
           await new Promise(r => setTimeout(r, delay));
           continue;
         }
-        throw new Error(errorMsg);
+        const httpErr = new Error(errorMsg);
+        httpErr.noRetry = true; // erro HTTP definitivo (4xx ou tentativas esgotadas)
+        throw httpErr;
       }
 
       const jsonData = await resp.json();
@@ -240,6 +220,7 @@ async function callApiWithRetries(payload) {
       return jsonData;
     } catch (e) {
       clearTimeout(timer);
+      if (e.noRetry) throw e;
       
       debugLog(`Erro na tentativa ${attempt + 1}`, {
         name: e.name,
@@ -379,9 +360,13 @@ async function onSimulate() {
           alt_cm: Math.min(120, i * 6),
           bio_ton: Math.min(15, i * 0.75)
         }))
+        ,
+        isDemo: true
       };
-      uiStatus("Usando dados simulados (API indisponível)", "warn");
     }
+    const isDemo = !!json.isDemo;
+    const demoBadge = document.getElementById("demoBadge");
+    if (demoBadge) demoBadge.hidden = !isDemo;
     
     if (!json || (!json.crescimento && !json.solo)) throw new Error("Resposta inesperada da API.");
 
@@ -392,21 +377,28 @@ async function onSimulate() {
 
     const solo = json.solo || {};
     const { score } = computeScore(solo, inputs.crop);
-    if (score > progress.bestScore) { progress.bestScore = score; playBeep(940, 160, "square", 0.06); }
-    evaluateAchievements({ score, efic: Number(solo.efic ?? 0), stress: Number(solo.stress ?? 9999) });
-    saveProgress(progress);
-    renderAchievements(progress);
+    if (!isDemo) {
+      if (score > progress.bestScore) { progress.bestScore = score; playBeep(940, 160, "square", 0.06); }
+      evaluateAchievements({ score, efic: Number(solo.efic ?? 0), stress: Number(solo.stress ?? 9999) });
+      saveProgress(progress);
+      renderAchievements(progress);
+    }
 
     const tips = [];
     if (solo.efic < 1.5) tips.push("Baixa eficiência: tente outra região.");
     if (solo.stress > 200) tips.push("Stress muito alto: use água inicial maior (FC/SAT) ou resolução diária.");
     const tg = byCropTargetYield[inputs.crop];
     if (tg && (solo.prod < tg.goodMin || solo.prod > tg.goodMax)) tips.push("Prod fora da faixa típica: ajuste cultura/região.");
-    uiStatus(tips.length ? `Dicas: ${tips.join(" | ")}` : "Simulação concluída com sucesso.");
 
-    if (window.farmApplySimulation) {
-      farmApplySimulation({ solo, crescimento: growth, crop: inputs.crop });
-    }
+    const season = window.farmApplySimulation
+      ? farmApplySimulation({ solo, crescimento: growth, crop: inputs.crop })
+      : "";
+    const parts = [];
+    if (isDemo) parts.push("Usando dados simulados (API indisponível)");
+    if (tips.length) parts.push(`Dicas: ${tips.join(" | ")}`);
+    if (!isDemo && !tips.length) parts.push("Simulação concluída com sucesso.");
+    if (season) parts.push(season);
+    uiStatus(parts.join(" | "), isDemo ? "warn" : "");
   } catch (err) {
     console.error("Erro completo:", err);
     debugLog("Erro capturado", {

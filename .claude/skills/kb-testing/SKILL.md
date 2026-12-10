@@ -25,4 +25,6 @@ Fontes: `openspec/config.yaml` (convenções), `Explant/test-api.html`, `proj-la
 - Fórmula do score e conquistas (`kb-scoring`).
 - Sincronia do catálogo de regiões (`kb-region-catalog`).
 - Falha da NASA ou da Lambda e o fallback de dados falsos do cliente (`kb-frontend-js`).
+- Validação antecipada e -999 → 502 (`kb-api-contract`); `scripts/sync_regions.py --check` (`kb-region-catalog`).
+- Verificações sem navegador: handler direto em Python (monkeypatch p/ -999) e funções do `app.js` no Node (`vm`).
 - Abuso de custo da Function URL pública (`kb-security`).

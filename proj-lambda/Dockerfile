@@ -14,7 +14,7 @@ RUN pip install --upgrade pip setuptools wheel && \
     pip install -r ${LAMBDA_TASK_ROOT}/requirements.txt --prefer-binary
 
 # Copiar código da aplicação
-COPY lambda_function.py ${LAMBDA_TASK_ROOT}/
+COPY lambda_function.py regions.json ${LAMBDA_TASK_ROOT}/
 
 # Handler
 CMD ["lambda_function.lambda_handler"]

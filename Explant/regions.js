@@ -1,0 +1,25 @@
+// ARQUIVO GERADO por scripts/sync_regions.py a partir de proj-lambda/regions.json.
+// Não edite à mão: altere o JSON e rode `python3 scripts/sync_regions.py`.
+const regions = [
+  {"id": 1, "name": "Uberlândia-MG", "soil": "SandyLoam"},
+  {"id": 10, "name": "Santarém-PA", "soil": "ClayLoam"},
+  {"id": 11, "name": "Ji-Paraná-RO", "soil": "Clay"},
+  {"id": 12, "name": "Sinop-MT (Transição)", "soil": "SandyClayLoam"},
+  {"id": 20, "name": "Kano-Nigéria", "soil": "SandyLoam"},
+  {"id": 21, "name": "Zinder-Níger", "soil": "Sand"},
+  {"id": 22, "name": "Ouagadougou-Burkina Faso", "soil": "SandyLoam"},
+  {"id": 30, "name": "Punjab-Índia", "soil": "SiltLoam"},
+  {"id": 31, "name": "Uttar Pradesh-Índia", "soil": "ClayLoam"},
+  {"id": 32, "name": "Central Luzon-Filipinas", "soil": "Clay"},
+  {"id": 33, "name": "Delta do Mekong-Vietnã", "soil": "Clay"},
+  {"id": 40, "name": "Flevopolder-Holanda", "soil": "ClayLoam"},
+  {"id": 41, "name": "Beauce-França", "soil": "SiltLoam"},
+  {"id": 42, "name": "Champagne-França", "soil": "SiltClayLoam"},
+  {"id": 50, "name": "Iowa-EUA (Corn Belt)", "soil": "SiltLoam"},
+  {"id": 51, "name": "Illinois-EUA", "soil": "SiltLoam"},
+  {"id": 52, "name": "Nebraska-EUA", "soil": "SiltClayLoam"},
+  {"id": 53, "name": "Kansas-EUA", "soil": "SiltLoam"},
+  {"id": 60, "name": "Darling Downs-Queensland", "soil": "Clay"},
+  {"id": 61, "name": "Riverina-NSW", "soil": "ClayLoam"},
+  {"id": 62, "name": "Esperance-Western Australia", "soil": "SandyLoam"},
+];

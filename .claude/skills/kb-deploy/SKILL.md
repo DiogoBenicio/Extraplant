@@ -8,7 +8,7 @@ description: Comandos de build e deploy da Lambda (Docker, ECR, Function URL) e 
 Fontes: `git branch` (fluxo informado pelo usuário), `openspec/specs/lambda-deployment/spec.md` e `cors-proxy/spec.md` (**donas** do comportamento), `proj-lambda/Dockerfile`, `README.md` (Deployment), `Explant/proxy.py`
 
 ## Imagem
-- O Dockerfile copia **só** `requirements.txt` e `lambda_function.py` (l.10, l.17). Arquivo novo usado em runtime exige `COPY` e leitura relativa a `__file__`.
+- O Dockerfile copia **só** `requirements.txt`, `lambda_function.py` e `regions.json`. Arquivo novo usado em runtime exige `COPY` e leitura relativa a `__file__`.
 - Build: `docker buildx build --platform linux/amd64 --provenance=false --sbom=false --load -t aquacrop-lambda:latest proj-lambda` (amd64 obrigatório; sem provenance/SBOM porque a Lambda rejeita o manifesto).
 
 ## AWS (us-east-1) — **dono** dos limites da função
@@ -22,6 +22,7 @@ Fontes: `git branch` (fluxo informado pelo usuário), `openspec/specs/lambda-dep
 - Branches: `develop` = integração (trabalho do dia a dia), `main` = produção. Push direto em `main` só com pedido explícito.
 
 ## Proxy local (`Explant/proxy.py`)
-- `urlopen` com timeout de 30 s (cadeia em `kb-architecture`).
-- Todo erro do upstream vira 500 `{"error": ...}`, e o status original se perde (change em andamento: `fix-client-error-handling`).
+- `urlopen` com timeout de 300 s (cadeia em `kb-architecture`).
+- Erro HTTP da Lambda: repassa status, corpo e `Content-Type` do upstream com CORS; falha de conexão/timeout → 502; erro interno do proxy → 500.
+- `socketserver.TCPServer` atende uma conexão por vez: simulação longa bloqueia a página (sugestão: `ThreadingTCPServer`).
 - Serve todo o diretório atual: só em localhost (ver `kb-security`).

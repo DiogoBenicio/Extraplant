@@ -7,15 +7,17 @@ description: Mapa do código Python da Lambda (proj-lambda/), convenções obser
 
 Fontes: `openspec/config.yaml` (stack e versões fixadas), `proj-lambda/lambda_function.py`, `proj-lambda/Dockerfile`
 
-## Mapa (um arquivo, ~250 linhas, sem pacotes, testes nem logging)
-- `REGIOES` (l.8) → `kb-region-catalog`.
-- `buscar_dados_nasa_power()` (l.33) → `kb-nasa-power`.
-- `simular_crescimento()` (l.82) → `kb-aquacrop`.
-- `lambda_handler(event, context)` (l.138) → `kb-api-contract`.
+## Mapa (um módulo + `regions.json`, sem pacotes, testes nem logging)
+- `carregar_regioes()` / `REGIOES` (lê `regions.json` ao lado do módulo) → `kb-region-catalog`.
+- `interpretar_agua()`, `_erro()`, `DadosClimaticosIncompletos` (helpers de validação/erro).
+- `buscar_dados_nasa_power()` → `kb-nasa-power`.
+- `simular_crescimento()` → `kb-aquacrop`.
+- `lambda_handler(event, context)` → `kb-api-contract`.
+- Números de linha mudam a cada change: localize por nome de função.
 
 ## Convenções observadas
 - Identificadores e mensagens em português (`buscar_dados_nasa_power`, `dt_i`). Siga o padrão.
-- Exceções mapeadas no handler: `ValueError` → 400, `requests.RequestException` → 502, `Exception` → 500.
+- Exceções mapeadas no handler: `ValueError` → 400, `requests.RequestException` e `DadosClimaticosIncompletos` → 502, `Exception` → 500.
 - `pandas>=2.0.0` é a única dependência **não** fixada.
 
 ## Executar localmente
@@ -25,5 +27,5 @@ Fontes: `openspec/config.yaml` (stack e versões fixadas), `proj-lambda/lambda_f
 
 ## Armadilhas
 - Divergência: o README manda `python lambda_function.py`, mas não existe bloco `__main__`.
-- O Dockerfile copia só dois arquivos (`kb-deploy`): módulo ou dado novo exige `COPY`.
+- O Dockerfile copia `lambda_function.py` e `regions.json` (`kb-deploy`): módulo ou dado novo exige `COPY`.
 - Formato dos erros e vazamento em `details`: `kb-api-contract`.

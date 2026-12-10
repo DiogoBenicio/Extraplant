@@ -10,8 +10,8 @@ Fontes: `openspec/specs/farm-game/spec.md` (**dona**: grade, ferramentas, passag
 ## Onde fica
 - Estado global `farm` (`farm.js:11`); estados de canteiro em `FarmTileState` (`farm.js:4`).
 - Grade e cliques: `farmInitGrid`, `farmOnTileClick` (`farm.js:19`, `:62`); desenho em `farmRender`/`farmSpriteByTile`.
-- Relógio: `setInterval(farmNextDay, 4000)` no boot (`farm.js:120`).
-- Calibração pela simulação: `farmApplySimulation({solo, crescimento, crop})` (`farm.js:98`), chamada no fim de `onSimulate`.
+- Relógio: `setInterval(farmNextDay, 4000)` no boot (`farm.js`).
+- Calibração pela simulação: `farmApplySimulation({solo, crescimento, crop})` (`farm.js`), chamada no fim de `onSimulate`; **devolve** o texto do resumo da temporada e não escreve no status (`onSimulate` o compõe na mensagem final).
 
 ## Armadilhas
 - Depende dos globais de `app.js` (`playBeep`, `playChord`, `playError`, `computeScore`, `uiStatus`): `farm.js` tem que carregar depois.

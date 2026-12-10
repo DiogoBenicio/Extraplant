@@ -107,8 +107,9 @@ function farmApplySimulation({ solo, crescimento, crop }) {
   farm.season.waterDrainPerDay = Math.round(drain);
   farm.season.yieldMultiplier = Number(yieldMul.toFixed(2));
 
-  uiStatus(`Temporada: crescimento ${farm.season.growthRatePerDay}%/dia, drenagem ${farm.season.waterDrainPerDay}/dia, rendimento x${farm.season.yieldMultiplier}.`);
+  const summary = (`Temporada: crescimento ${farm.season.growthRatePerDay}%/dia, drenagem ${farm.season.waterDrainPerDay}/dia, rendimento x${farm.season.yieldMultiplier}.`);
   playBeep(900, 120, "triangle", 0.05);
+  return summary;
 }
 
 (function farmBoot(){

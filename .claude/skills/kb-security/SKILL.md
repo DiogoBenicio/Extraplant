@@ -13,10 +13,10 @@ Fontes: `proj-lambda/lambda_function.py`, `Explant/app.js`, `Explant/proxy.py`, 
 - Sem segredos: a NASA POWER não exige chave. A URL da Lambda é pública por design. Não há `.env`.
 
 ## Fraquezas conhecidas
-- Validação mínima: `crop` e `agua` vão crus para o AquaCrop; `dt_i`/`dt_f` sem limite de intervalo (período enorme = execução longa); `dt_i > dt_f` não é checado; `daily` não é validado como booleano.
-- Erros 500 e 502 vazam detalhe interno no campo `details` (formato: `kb-api-contract`).
+- Validação parcial: `crop`, `agua`, `daily` e `dt_f > dt_i` são validados (400); faltam limite de intervalo de `dt_i`/`dt_f` (período enorme = execução longa) e tipo de `regiao` (`true` → região 1).
+- Erros 500 e 502 vazam detalhe interno no campo `details` (formato: `kb-api-contract`); o proxy agora repassa o corpo da Lambda ao navegador.
 - `debugLog` (app.js:16) concatena dados da resposta em `innerHTML` → XSS se a resposta for manipulada.
-- O proxy de dev serve **todo o diretório atual** via `SimpleHTTPRequestHandler`; usar só em localhost.
+- O proxy de dev (`TCPServer`, uma conexão por vez, timeout 300 s) serve **todo o diretório atual** via `SimpleHTTPRequestHandler`; usar só em localhost.
 - `localStorage` é editável pelo usuário: score e conquistas não são confiáveis (aceitável, porque são só locais).
 
 ## Classes de borda para revisão

@@ -7,6 +7,7 @@ import socketserver
 import urllib.request
 import urllib.parse
 import json
+import socket
 from urllib.error import HTTPError, URLError
 
 class CORSProxyHandler(http.server.SimpleHTTPRequestHandler):
@@ -38,24 +39,32 @@ class CORSProxyHandler(http.server.SimpleHTTPRequestHandler):
                 headers={'Content-Type': 'application/json'}
             )
             
-            with urllib.request.urlopen(req, timeout=30) as response:
-                data = response.read()
-                
-                # Enviar resposta com headers CORS
-                self.send_response(200)
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.send_header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
-                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-                self.send_header('Content-Type', 'application/json')
-                self.end_headers()
-                self.wfile.write(data)
-                
-        except (HTTPError, URLError) as e:
-            self.send_response(500)
+            try:
+                with urllib.request.urlopen(req, timeout=300) as response:
+                    status = response.status
+                    data = response.read()
+                    content_type = response.headers.get('Content-Type', 'application/json')
+            except HTTPError as e:
+                # A Lambda respondeu com erro: repassa status e corpo originais
+                status = e.code
+                data = e.read()
+                content_type = e.headers.get('Content-Type', 'application/json') if e.headers else 'application/json'
+
+            self.send_response(status)
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+            self.send_header('Content-Type', content_type)
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        except (URLError, TimeoutError, socket.timeout) as e:
+            self.send_response(502)
             self.send_header('Access-Control-Allow-Origin', '*')
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
-            error_response = json.dumps({"error": str(e)})
+            error_response = json.dumps({"error": f"Falha ao contatar a API: {str(e)}"})
             self.wfile.write(error_response.encode())
         except Exception as e:
             self.send_response(500)

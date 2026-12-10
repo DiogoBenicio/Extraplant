@@ -20,10 +20,10 @@ By combining technology, science, and sustainability, Extraplant transforms prod
 
 ## Features
 
-- 🌍 **Global Coverage**: Simulate crops in 22 regions across 6 continents
+- 🌍 **Global Coverage**: Simulate crops in 21 regions across 6 continents
 - 📊 **Scientific Accuracy**: Based on FAO's AquaCrop-OS model (up to 98% precision)
 - 🛰️ **Real Climate Data**: Powered by NASA POWER API
-- 🌾 **Multiple Crops**: Support for Maize, Wheat, Rice, Cotton, Potato, and more
+- 🌾 **Multiple Crops**: Support for Maize, Wheat, Rice, Cotton, Potato, Tomato, and Soybean
 - 💧 **Water Efficiency**: Optimize irrigation strategies and water usage
 - 📈 **Performance Metrics**: Track biomass, yield, and soil water balance
 
@@ -77,10 +77,10 @@ curl -X POST https://wmjhsuoycqmjacablbpjyyzxwq0uohnz.lambda-url.us-east-1.on.aw
 |-----------|------|----------|---------|-------------|
 | `regiao` | integer | ✅ Yes | - | Region ID (see available regions below) |
 | `dt_i` | string | ✅ Yes | - | Start date (format: `YYYY-MM-DD`) |
-| `dt_f` | string | ✅ Yes | - | End date (format: `YYYY-MM-DD`) |
-| `daily` | boolean | ❌ No | `true` | Daily data if `true`, weekly if `false` |
-| `agua` | string | ❌ No | `"FC"` | Initial soil water content (`"FC"`, `"WP"`, `"SAT"`) |
-| `crop` | string | ❌ No | `"Maize"` | Crop type |
+| `dt_f` | string | ✅ Yes | - | End date (format: `YYYY-MM-DD`), must be after `dt_i` |
+| `daily` | boolean | ❌ No | `true` | Daily data if `true`, weekly if `false`. Must be a JSON boolean (`"false"` as text is rejected) |
+| `agua` | string or number | ❌ No | `"FC"` | Initial soil water content: `"FC"`, `"WP"`, `"SAT"`, or a percentage from 0 to 100 (number or numeric text) of the soil's available water |
+| `crop` | string | ❌ No | `"Maize"` | Crop type, one of the supported crops below |
 
 ### Response
 
@@ -108,40 +108,70 @@ curl -X POST https://wmjhsuoycqmjacablbpjyyzxwq0uohnz.lambda-url.us-east-1.on.aw
 }
 ```
 
+### Errors
+
+All errors return a JSON body with an `error` message. Input is validated before any climate data is fetched.
+
+| Status | When | Extra fields |
+|--------|------|--------------|
+| `400` | Missing `regiao` | `regioes_validas` |
+| `400` | Unknown region | valid ids listed in `error` |
+| `400` | Missing or non-text `dt_i`/`dt_f` | `formato` |
+| `400` | Date not in `YYYY-MM-DD` format, or `dt_f` not after `dt_i` | - |
+| `400` | `daily` is not a JSON boolean | - |
+| `400` | `crop` is not one of the supported crops | `culturas_validas` |
+| `400` | `agua` is not `"FC"`, `"WP"`, `"SAT"` or a percentage from 0 to 100 | `formato` |
+| `502` | NASA POWER request failed | `details` |
+| `502` | NASA POWER returned missing values (`-999`) for some days | `error: "Dados climáticos incompletos"`, `details` with the affected dates |
+| `500` | Unexpected internal error | `details` |
+
+A season in which the crop never accumulates biomass returns `200` with `crescimento: []`; when the model records no final harvest statistics, `prod` and `efic` are `0`.
+
 ### Available Regions
 
-#### Brazil
+The catalog has 21 regions. Names are the ones returned by the API in `solo.regiao`.
+
+#### South America (Brazil)
 - `1` - Uberlândia-MG (SandyLoam)
 - `10` - Santarém-PA (ClayLoam)
 - `11` - Ji-Paraná-RO (Clay)
-- `12` - Sinop-MT (SandyClayLoam)
+- `12` - Sinop-MT (Transição) (SandyClayLoam)
 
 #### Africa (Sahel)
-- `20` - Kano-Nigeria (SandyLoam)
-- `21` - Zinder-Niger (Sand)
+- `20` - Kano-Nigéria (SandyLoam)
+- `21` - Zinder-Níger (Sand)
 - `22` - Ouagadougou-Burkina Faso (SandyLoam)
 
 #### Asia
-- `30` - Punjab-India (SiltLoam)
-- `31` - Uttar Pradesh-India (ClayLoam)
-- `32` - Central Luzon-Philippines (Clay)
-- `33` - Mekong Delta-Vietnam (Clay)
+- `30` - Punjab-Índia (SiltLoam)
+- `31` - Uttar Pradesh-Índia (ClayLoam)
+- `32` - Central Luzon-Filipinas (Clay)
+- `33` - Delta do Mekong-Vietnã (Clay)
 
 #### Europe
-- `40` - Flevopolder-Netherlands (ClayLoam)
-- `41` - Beauce-France (SiltLoam)
-- `42` - Champagne-France (SiltClayLoam)
+- `40` - Flevopolder-Holanda (ClayLoam)
+- `41` - Beauce-França (SiltLoam)
+- `42` - Champagne-França (SiltClayLoam)
 
 #### North America
-- `50` - Iowa-USA (Corn Belt) (SiltLoam)
-- `51` - Illinois-USA (SiltLoam)
-- `52` - Nebraska-USA (SiltClayLoam)
-- `53` - Kansas-USA (SiltLoam)
+- `50` - Iowa-EUA (Corn Belt) (SiltLoam)
+- `51` - Illinois-EUA (SiltLoam)
+- `52` - Nebraska-EUA (SiltClayLoam)
+- `53` - Kansas-EUA (SiltLoam)
 
 #### Oceania
 - `60` - Darling Downs-Queensland (Clay)
 - `61` - Riverina-NSW (ClayLoam)
 - `62` - Esperance-Western Australia (SandyLoam)
+
+#### Adding a region
+
+The single source of truth is `proj-lambda/regions.json` (`id`, `nome`, `lat`, `lon`, `solo`, `continente`). To add or change a region:
+
+1. Edit `proj-lambda/regions.json`.
+2. Regenerate the frontend copy: `python3 scripts/sync_regions.py` (writes `Explant/regions.js`; do not edit it by hand).
+3. Check that both are in sync: `python3 scripts/sync_regions.py --check` (exits non-zero and shows the diff when `Explant/regions.js` is stale).
+4. Update this list, then rebuild and redeploy the Lambda image (the Dockerfile copies `regions.json`).
 
 ### Supported Crops
 
@@ -153,7 +183,7 @@ curl -X POST https://wmjhsuoycqmjacablbpjyyzxwq0uohnz.lambda-url.us-east-1.on.aw
 - Tomato
 - Soybean
 
-For complete crop list, see [AquaCrop-OSPy documentation](https://aquacropos.github.io/aquacrop/).
+Other AquaCrop-OSPy crops are rejected with `400`.
 
 ---
 
